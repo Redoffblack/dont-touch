@@ -201,14 +201,14 @@ if(joue){t+=dt;next-=dt;const etait=boss;if(t>=prochainBoss&&!boss){boss=true;nb
  let mort=false;
  dangers=dangers.filter(d=>{const dd=dt*[.75,1,1.25][mode]*(effet.gel>0?0:effet.lent>0?.5:1);d.age+=dd;
   if(d.k=='chaine'){const actif=d.age>d.alerte;
-   if(actif){x.strokeStyle='#ff000030';x.lineWidth=30;x.lineCap='round';x.beginPath();x.moveTo(...d.a);x.lineTo(...d.b);x.stroke();x.lineCap='butt';chaine(x,...d.a,...d.b,13,'#ff1a10');if(distance(d.a,d.b)<12*(effet.mini>0?.6:1))mort=true}
+   if(actif){x.strokeStyle='#ff000030';x.lineWidth=30*ECH;x.lineCap='round';x.beginPath();x.moveTo(...d.a);x.lineTo(...d.b);x.stroke();x.lineCap='butt';chaine(x,...d.a,...d.b,13*ECH,'#ff1a10');if(distance(d.a,d.b)<12*ECH*(effet.mini>0?.6:1))mort=true}
    else{x.strokeStyle='#ff6a5c';x.setLineDash([8,10]);x.lineWidth=2;x.beginPath();x.moveTo(...d.a);x.lineTo(...d.b);x.stroke();x.setLineDash([])}
    return d.age<d.alerte+d.duree}
   d.x+=d.vx*dd*elan();d.y+=d.vy*dd*elan();
   x.save();x.translate(d.x,d.y);x.rotate(d.age*9);x.fillStyle='#000';x.strokeStyle='#ff1a10';x.lineWidth=2.5;x.beginPath();
-  for(let i=0;i<8;i++){const r=i%2?6:20,a=i*Math.PI/4;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.stroke();x.restore();
-  if(Math.hypot(p.x-d.x,p.y-d.y)<17*(effet.mini>0?.6:1))mort=true;
-  else if(!d.frole&&inv<=0&&Math.hypot(p.x-d.x,p.y-d.y)<36){d.frole=1;stat.frol=(stat.frol||0)+1;combo++;comboT=3;bonus+=2*Math.min(combo,10);son(900,.07,'square',.05,1400);for(let i=0;i<10;i++)etincelles.push({x:p.x,y:p.y,vx:(R()-.5)*260,vy:(R()-.5)*260,v:.4})}
+  for(let i=0;i<8;i++){const r=(i%2?6:20)*ECH,a=i*Math.PI/4;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();x.stroke();x.restore();
+  if(Math.hypot(p.x-d.x,p.y-d.y)<17*ECH*(effet.mini>0?.6:1))mort=true;
+  else if(!d.frole&&inv<=0&&Math.hypot(p.x-d.x,p.y-d.y)<36*ECH){d.frole=1;stat.frol=(stat.frol||0)+1;combo++;comboT=3;bonus+=2*Math.min(combo,10);son(900,.07,'square',.05,1400);for(let i=0;i<10;i++)etincelles.push({x:p.x,y:p.y,vx:(R()-.5)*260,vy:(R()-.5)*260,v:.4})}
   return d.age<12});
  x.shadowColor='#fa0';x.shadowBlur=20;x.fillStyle='#ffc53d';x.beginPath();x.arc(ame.x,ame.y,7+Math.sin(t*6)*2,0,7);x.fill();
  if(Math.hypot(p.x-ame.x,p.y-ame.y)<18){stat.ames++;bonus+=5+(S.tal.ame||0);son(660,.15,'triangle',.2,990);nouvelleAme();if(++total%(mode==2?40:20)==0){const plein=vies>=[6,5,5][mode];if(plein)bonus+=15;else vies++;anim={age:0,plein};[523,659,784,1046].forEach((f,i)=>setTimeout(()=>son(f,.25,'triangle',.2),i*110))}ames=Math.min(ames+1,mode==2?10:5);if(ames==(mode==2?10:5)&&!boss){ames=0;dangers=[];onde=.6;son(120,.7,'triangle',.3,900)}}
@@ -275,9 +275,9 @@ function extra(dt){let touche=false;
   const pris=Math.hypot(p.x-b.x,p.y-b.y)<24;if(pris){effet[b.k]=b.k=='bouclier'?1:6;son(700,.3,'sine',.2,1400)}if(pris||b.age>7){bonusAuSol=null;prochainBonus=t+12}}
  if(effet.bouclier){x.strokeStyle='#8ff';x.lineWidth=2;x.beginPath();x.arc(p.x,p.y-4,21,0,7);x.stroke()}
  if(t>prochaineZone){prochaineZone=t+Math.max(2,7/elan());zones.push({x:R()*W,y:H*(.35+R()*.6),age:0})}
- zones=zones.filter(z=>{z.age+=dt;const feu=z.age>1.3;disque(z.x,z.y,45,feu?'#ff4a0099':'#ff4a0022');x.strokeStyle='#f80';x.lineWidth=2;x.stroke();if(feu&&Math.hypot(p.x-z.x,p.y-z.y)<45)touche=true;return z.age<3});
+ zones=zones.filter(z=>{z.age+=dt;const feu=z.age>1.3;disque(z.x,z.y,45*ECH,feu?'#ff4a0099':'#ff4a0022');x.strokeStyle='#f80';x.lineWidth=2;x.stroke();if(feu&&Math.hypot(p.x-z.x,p.y-z.y)<45*ECH)touche=true;return z.age<3});
  if(!(boss&&combat))pieges=[];else if(!pieges.length)pieges=[0,1].map(i=>({x:W*(.2+.6*i),y:H*.7,vx:(i?-1:1)*80,vy:60}));
- for(const o of pieges){o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<20||o.x>W-20)o.vx*=-1;if(o.y<H*.45||o.y>H-20)o.vy*=-1;disque(o.x,o.y,13,'#a020f0');if(Math.hypot(p.x-o.x,p.y-o.y)<20)touche=true}
+ for(const o of pieges){o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<20||o.x>W-20)o.vx*=-1;if(o.y<H*.45||o.y>H-20)o.vy*=-1;disque(o.x,o.y,13*ECH,'#a020f0');if(Math.hypot(p.x-o.x,p.y-o.y)<20*ECH)touche=true}
  return touche}
 
 const PEAUX=[['Blanche','#fff',0],['Dorée','#ffd23d',100],['Bleue','#4ad8ff',300],['Verte','#5f8',600],['Violette','#c6f',1000]];
@@ -325,12 +325,12 @@ function nouveau(dt){let touche=false;stat.t=t;stat.combo=Math.max(stat.combo,co
  if(talent=='aimant'&&ame){const dx=p.x-ame.x,dy=p.y-ame.y,d=Math.hypot(dx,dy)||1;if(d<190){ame.x+=dx/d*110*dt;ame.y+=dy/d*110*dt}}
  if(!boss&&t>proch&&chasseurs.length<3){proch=t+Math.max(6,18/elan());chasseurs.push({x:R()<.5?-20:W+20,y:R()*H,age:0})}
  chasseurs=chasseurs.filter(c=>{c.age+=dt;const cs=duo?[p,p2]:[p],q=cs.reduce((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)<Math.hypot(b.x-c.x,b.y-c.y)?a:b),dx=q.x-c.x,dy=q.y-c.y,d=Math.hypot(dx,dy)||1,v=55+15*elan();c.x+=dx/d*v*dt;c.y+=dy/d*v*dt;
-  disque(c.x,c.y,15,'#1a0000');x.strokeStyle='#f30';x.lineWidth=2;x.stroke();disque(c.x-5,c.y-3,2.5,'#f33');disque(c.x+5,c.y-3,2.5,'#f33');
-  if(cs.some(z=>Math.hypot(z.x-c.x,z.y-c.y)<(effet.mini>0?10:16)))touche=true;return c.age<12});
+  disque(c.x,c.y,15*ECH,'#1a0000');x.strokeStyle='#f30';x.lineWidth=2;x.stroke();disque(c.x-5,c.y-3,2.5,'#f33');disque(c.x+5,c.y-3,2.5,'#f33');
+  if(cs.some(z=>Math.hypot(z.x-c.x,z.y-c.y)<(effet.mini>0?10:16)*ECH))touche=true;return c.age<12});
  if(duo){const k=touches,s=320*dt,rr=effet.mini>0?.6:1;p2.x+=((k.ArrowRight?1:0)-(k.ArrowLeft?1:0))*s;p2.y+=((k.ArrowDown?1:0)-(k.ArrowUp?1:0))*s;p2.x=Math.max(8,Math.min(W-8,p2.x));p2.y=Math.max(8,Math.min(H-8,p2.y));
   x.shadowColor='#f4a';x.shadowBlur=18;x.fillStyle='#ff7ad0';x.beginPath();x.moveTo(p2.x,p2.y-17);x.quadraticCurveTo(p2.x+11,p2.y,p2.x,p2.y+7);x.quadraticCurveTo(p2.x-11,p2.y,p2.x,p2.y-17);x.fill();x.shadowBlur=0;
-  for(const d of dangers){if(d.k=='lame'){if(Math.hypot(p2.x-d.x,p2.y-d.y)<17*rr)touche=true}else if(d.age>d.alerte){const dx=d.b[0]-d.a[0],dy=d.b[1]-d.a[1],u=Math.max(0,Math.min(1,((p2.x-d.a[0])*dx+(p2.y-d.a[1])*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(p2.x-d.a[0]-u*dx,p2.y-d.a[1]-u*dy)<12*rr)touche=true}}
-  for(const z of zones)if(z.age>1.3&&Math.hypot(p2.x-z.x,p2.y-z.y)<45)touche=true;for(const o of pieges)if(Math.hypot(p2.x-o.x,p2.y-o.y)<20)touche=true;
+  for(const d of dangers){if(d.k=='lame'){if(Math.hypot(p2.x-d.x,p2.y-d.y)<17*ECH*rr)touche=true}else if(d.age>d.alerte){const dx=d.b[0]-d.a[0],dy=d.b[1]-d.a[1],u=Math.max(0,Math.min(1,((p2.x-d.a[0])*dx+(p2.y-d.a[1])*dy)/(dx*dx+dy*dy||1)));if(Math.hypot(p2.x-d.a[0]-u*dx,p2.y-d.a[1]-u*dy)<12*ECH*rr)touche=true}}
+  for(const z of zones)if(z.age>1.3&&Math.hypot(p2.x-z.x,p2.y-z.y)<45*ECH)touche=true;for(const o of pieges)if(Math.hypot(p2.x-o.x,p2.y-o.y)<20*ECH)touche=true;
   if(boss&&Math.hypot(p2.x-bx(),(p2.y-H*.2-Math.sin(t*3)*10)/1.2)<masque()*1.5)touche=true;
   if(ame&&Math.hypot(p2.x-ame.x,p2.y-ame.y)<18){bonus+=5;stat.ames++;son(660,.15,'triangle',.2,990);nouvelleAme()}}
  if((rec.n=(rec.n||0)+1)%2==0){rec.push({p:[p.x,p.y],q:duo?[p2.x,p2.y]:null,l:dangers.filter(d=>d.k=='lame').map(d=>[d.x,d.y]),c:dangers.filter(d=>d.k=='chaine'&&d.age>d.alerte).map(d=>[...d.a,...d.b])});if(rec.length>200)rec.shift()}
@@ -366,8 +366,10 @@ dessineBoss=function(g,cx,cy,s){if(bk<3)return _db(g,cx,cy,s);
  else{g.globalAlpha=.75+.2*Math.sin(t*5);forme(g,[[-.9,-.2],[0,-1.3],[.9,-.2],[.7,1.2],[0,.9],[-.7,1.2]],'#9fb4d8');forme(g,[[-1.1,-.3],[0,-.7],[1.1,-.3],[0,-1.5]],'#3a4a73');for(const c of[-1,1]){g.fillStyle='#f33';g.beginPath();g.ellipse(c*.3,0,.2,.08,c*.3,0,7);g.fill()}forme(g,[[-.35,.45],[.35,.45],[0,.8]],'#102')}
  g.restore()};
 function brume(a){for(let i=0;i<4;i++){const px=((i*.31+a*.03)%1.2-.1)*W,py=H*(.25+i*.2),g=x.createRadialGradient(px,py,0,px,py,150);g.addColorStop(0,'#5a5a6acc');g.addColorStop(1,'#5a5a6a00');x.fillStyle=g;x.fillRect(px-150,py-150,300,300)}}
+let padOk=true;
+function lirePad(){if(!padOk||!navigator.getGamepads)return null;try{return [...navigator.getGamepads()].find(Boolean)||null}catch(e){padOk=false;return null}}
 function nouveau2(dt){
- const pad=navigator.getGamepads?[...navigator.getGamepads()].find(Boolean):null;
+ const pad=lirePad();
  if(pad){const ax=Math.abs(pad.axes[0])>.2?pad.axes[0]:0,ay=Math.abs(pad.axes[1])>.2?pad.axes[1]:0;if(ax||ay){cible=null;p.x+=ax*320*dt;p.y+=ay*320*dt}const a=!!(pad.buttons[0]&&pad.buttons[0].pressed),st=!!(pad.buttons[9]&&pad.buttons[9].pressed);if(a&&!gp)ruee();if(st&&!gp2)pause=!pause;gp=a;gp2=st}
  if(vies<lastVies&&vibr&&navigator.vibrate)navigator.vibrate(150);lastVies=vies;if(train)vies=Math.max(vies,3);
  if(!S.tuto&&t<24){inv=Math.max(inv,1);x.textAlign='center';x.fillStyle='#fff';x.font="22px 'Metal Mania',serif";x.fillText('Tutoriel : '+['Bouge la flamme (souris, doigt ou clavier)','Évite les chaînes et les lames','Ramasse les âmes dorées','Clic ou touche de ruée : ruée'][t/6|0],W/2,H*.14,W-20)}
@@ -486,7 +488,7 @@ const _x6=extra;extra=function(dt){let a=_x6(dt);
  if(piege){piege.a-=dt;x.strokeStyle='#8ff';x.lineWidth=3;x.beginPath();x.arc(piege.x,piege.y,80,0,7);x.stroke();dangers=dangers.filter(d=>d.k!='lame'||Math.hypot(d.x-piege.x,d.y-piege.y)>80);if(piege.a<=0)piege=null}
  if(fam){const an2=t*2,tx=p.x+Math.cos(an2)*34,ty=p.y+Math.sin(an2)*34,k=Math.min(1,6*dt);familier.x+=(tx-familier.x)*k;familier.y+=(ty-familier.y)*k;disque(familier.x,familier.y,5,'#9ff');
   if(ame&&Math.hypot(familier.x-ame.x,familier.y-ame.y)<130){ame.x=p.x;ame.y=p.y}fT-=dt;if(fT<=0&&!effet.bouclier&&!boss){effet.bouclier=1;fT=25}}
- if(hb){x.strokeStyle='#4f4';x.lineWidth=1;x.beginPath();x.arc(p.x,p.y,17*(effet.mini>0?.6:1),0,7);x.stroke()}
+ if(hb){x.strokeStyle='#4f4';x.lineWidth=1;x.beginPath();x.arc(p.x,p.y,17*ECH*(effet.mini>0?.6:1),0,7);x.stroke()}
  if(mir&&!boss){proMir-=dt;if(miroirT<=0&&proMir<=0){miroirT=8;proMir=40}}
  if(miroirT>0){miroirT-=dt;texte('MIROIR !',W/2,140,'#f6f',30);if(cible&&!duo){p.x=W-cible[0];p.y=H-cible[1]}else{p.x=pv1.x-(p.x-pv1.x);p.y=pv1.y-(p.y-pv1.y)}p.x=Math.max(8,Math.min(W-8,p.x));p.y=Math.max(8,Math.min(H-8,p.y))}
  pv1={x:p.x,y:p.y};
@@ -575,11 +577,11 @@ rendu();ui();
 </script>
 <script>
 /* ---- MOBILE ---- */
-let aff='a',mobile=false;try{aff=localStorage.getItem('dt-aff')||'a'}catch(e){}
+let aff='a',mobile=false,ECH=1;try{aff=localStorage.getItem('dt-aff')||'a'}catch(e){}
 const MD=window.matchMedia?q=>matchMedia(q).matches:()=>false;
 const detecte=()=>(MD('(pointer: coarse)')&&MD('(hover: none)'))||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<600);
 const aideBureau='Souris ou doigt : bouger<br>Flèches : bouger aussi (2ᵉ joueur)<br>Clic ou 2ᵉ doigt : ruée<br>Échap : pause<br>Manette : stick, A (ruée), Start (pause)';
-function adapte(){mobile=aff=='m'?true:aff=='o'?false:detecte();document.documentElement.classList.toggle('mobile',mobile);
+function adapte(){mobile=aff=='m'?true:aff=='o'?false:detecte();document.documentElement.classList.toggle('mobile',mobile);ECH=mobile?.5:1;
  const d=$('duo').closest('label');d.hidden=mobile;if(mobile)$('duo').checked=false;
  $('touches').hidden=mobile;$('p-commandes').querySelector('p').innerHTML=mobile?'Glisse ton doigt n’importe où pour déplacer la flamme<br>Bouton <b>Ruée</b> : esquive instantanée<br>Bouton ⏸ : pause':aideBureau;
  if(typeof resume=='function')resume()}
