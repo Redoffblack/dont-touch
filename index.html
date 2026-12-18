@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Don’t Touch</title>
 <meta name="claude:search" content="Un jeu d’esquive en rouge et noir, avec lune de sang, torii et chaînes. On guide une flamme à la souris, au doigt ou au clavier sans toucher les chaînes ni les lames.">
 <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&display=swap" rel="stylesheet">
@@ -36,6 +36,17 @@ button:focus-visible{outline:2px solid #fff;outline-offset:-6px}
 .carte{background:#1a0000;border:1px solid #600;padding:8px;text-align:center}
 .carte b{display:block;font-size:26px;color:#ff4a3a;font-weight:400}
 .carte small{color:#c98;font-size:14px}
+.mobile .menu{grid-template-columns:1fr}
+.mobile .menu button{font-size:22px;padding:14px 8px}
+.mobile .opt{font-size:20px;margin:14px 0}
+.mobile .opt input[type=checkbox]{width:30px;height:30px}
+.mobile .sel{font-size:20px;padding:12px}
+.mobile .pan h2{font-size:34px}
+.mobile #hud{font-size:20px}
+.mobile #son{left:50%!important;right:auto!important;transform:translateX(-50%);bottom:6px!important;font-size:13px!important;padding:4px 14px!important}
+.mobile #pw{width:70px;height:70px;border-radius:50%;clip-path:none;left:18px!important;bottom:60px!important;font-size:20px!important;padding:0!important}
+#tactile{position:absolute;inset:0;pointer-events:none;z-index:2}
+.tbtn{position:absolute;pointer-events:auto;background:#e0120ccc;color:#000;border:0;border-radius:50%;width:80px;height:80px;font-size:19px;padding:0;clip-path:none;font-family:inherit;touch-action:none}
 </style>
 </head>
 <body>
@@ -563,16 +574,36 @@ document.querySelectorAll('.retour').forEach(b=>b.addEventListener('click',()=>{
 rendu();ui();
 </script>
 <script>
+/* ---- MOBILE ---- */
+let aff='a',mobile=false;try{aff=localStorage.getItem('dt-aff')||'a'}catch(e){}
+const MD=window.matchMedia?q=>matchMedia(q).matches:()=>false;
+const detecte=()=>(MD('(pointer: coarse)')&&MD('(hover: none)'))||/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<600);
+const aideBureau='Souris ou doigt : bouger<br>Flèches : bouger aussi (2ᵉ joueur)<br>Clic ou 2ᵉ doigt : ruée<br>Échap : pause<br>Manette : stick, A (ruée), Start (pause)';
+function adapte(){mobile=aff=='m'?true:aff=='o'?false:detecte();document.documentElement.classList.toggle('mobile',mobile);
+ const d=$('duo').closest('label');d.hidden=mobile;if(mobile)$('duo').checked=false;
+ $('touches').hidden=mobile;$('p-commandes').querySelector('p').innerHTML=mobile?'Glisse ton doigt n’importe où pour déplacer la flamme<br>Bouton <b>Ruée</b> : esquive instantanée<br>Bouton ⏸ : pause':aideBureau;
+ if(typeof resume=='function')resume()}
+{const t=document.createElement('div');t.id='tactile';t.hidden=true;t.innerHTML='<button class="tbtn" id="bruee" style="right:18px;bottom:60px">Ruée</button><button class="tbtn" id="bpause" style="right:14px;top:56px;width:48px;height:48px;font-size:20px">⏸</button>';$('jeu').append(t);
+ $('bruee').onpointerdown=e=>{e.preventDefault();e.stopPropagation();ruee()};
+ $('bpause').onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(joue)pause=!pause}}
+{const p=$('p-reglages'),l=document.createElement('div');l.innerHTML='<h3>Affichage</h3><select id="affichage" class="sel" aria-label="Affichage"><option value="a">Automatique</option><option value="m">Mobile</option><option value="o">Ordinateur</option></select>';p.insertBefore(l,$('plein'));
+ $('affichage').value=aff;$('affichage').onchange=e=>{aff=e.target.value;try{localStorage.setItem('dt-aff',aff)}catch(x){}adapte()}}
+setInterval(()=>{$('tactile').hidden=!(mobile&&joue);$('bruee').style.opacity=(recharge>0||boss)?.35:1},120);
+const _b9=boucle;boucle=function(n){_b9(n);if(mobile&&p&&joue)$('score').textContent='♥'.repeat(Math.max(0,vies))+'  '+score()+(ames?'  ✦'+ames+'/'+(mode==2?10:5):'')};
+$('go').addEventListener('click',()=>{if(mobile&&document.fullscreenEnabled&&!document.fullscreenElement)try{document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}});
+addEventListener('resize',adapte);adapte();
+</script>
+<script>
 /* ---- CLASSEMENT MONDIAL (Supabase) ---- */
 const SB='https://dajkgsfrfbrsijczcnfg.supabase.co',CLE='sb_publishable_NhA9xpIEECnOgFo0SGzV_Q_eMqplu9d',EN={apikey:CLE,'Content-Type':'application/json'};
 let pseudo='';try{pseudo=(localStorage.getItem('dt-pseudo')||'').slice(0,16)}catch(e){}
 {const p=$('p-classements'),d=document.createElement('div');d.innerHTML='<h3>Ton pseudo</h3><input id="pseudo" class="sel" maxlength="16" placeholder="Ton pseudo (16 caractères max)" autocomplete="off"><small id="diffnote" style="color:#c98;display:block;margin-top:6px"></small>';p.insertBefore(d,p.querySelector('h3'));
  const i=$('pseudo');i.value=pseudo;i.oninput=()=>{pseudo=i.value.trim().slice(0,16);try{localStorage.setItem('dt-pseudo',pseudo)}catch(e){}}}
-async function requete(type,since){let u=SB+'/rest/v1/scores?select=pseudo,score&mode=eq.'+type+'-'+$('mode').value+'&order=score.desc&limit=200';if(since)u+='&created_at=gte.'+encodeURIComponent(since);const r=await fetch(u,{headers:EN});if(!r.ok)throw new Error(r.status);return r.json()}
+async function requete(type,since){let u=SB+'/rest/v1/scores?select=pseudo,score&mode=eq.'+type+'-'+$('mode').value+'&order=score.desc&limit=200';if(since)u+='&created_at=gte.'+encodeURIComponent(since);const r=await fetch(u,{headers:EN});if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(x){}throw new Error(r.status+' '+m)}return r.json()}
 function affiche(el,rows){el.textContent='';const vu=new Set(),l=[];for(const r of rows){const k=String(r.pseudo).toLowerCase();if(vu.has(k))continue;vu.add(k);l.push(r);if(l.length==10)break}
  if(!l.length){el.textContent='Aucun score pour l’instant';return}l.forEach((r,i)=>{const e=document.createElement('div');e.textContent=(i+1)+'. '+r.pseudo+' : '+Number(r.score);el.append(e)})}
 async function boards(){$('diffnote').textContent='Classements de la difficulté choisie : '+['Facile','Normal','Enfer'][$('mode').value];
- for(const [id,type,since] of [['liste','g',null],['listej','j',new Date(jour*864e5).toISOString()],['listes','s',new Date(semaine*7*864e5).toISOString()]]){const el=$(id);try{affiche(el,await requete(type,since))}catch(e){el.textContent='Classement indisponible (connexion ?)'}}}
+ for(const [id,type,since] of [['liste','g',null],['listej','j',new Date(jour*864e5).toISOString()],['listes','s',new Date(semaine*7*864e5).toISOString()]]){const el=$(id);try{affiche(el,await requete(type,since))}catch(e){el.textContent='Classement indisponible : '+e.message}}}
 async function poster(type,s){if(!pseudo)return;try{const r=await fetch(SB+'/rest/v1/scores',{method:'POST',headers:{...EN,Prefer:'return=minimal'},body:JSON.stringify({pseudo,score:Math.min(Math.floor(s),200000),mode:type+'-'+$('mode').value})});if(!r.ok)throw 0}catch(e){}boards()}
 envoie=function(s){if(train||duo||rush)return;if(!pseudo)Promise.resolve().then(()=>Promise.resolve().then(()=>{$('msg').textContent+='  (Choisis un pseudo dans 🏆 Classements pour enregistrer tes scores.)'}));else poster(jr?'j':sem?'s':'g',s)};
 tabs=function(){boards()};classement=boards;
